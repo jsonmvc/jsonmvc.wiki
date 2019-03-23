@@ -37,16 +37,26 @@ div(
 ```
 
 Precedence:
-1. for (key, value) in array
-* * determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
-* * decides the context in which every other action or setting will occur
-2. if value === "123"
-* * decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
-3. attr:name "foo"
-* * Adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
-4. style:background "red"
-* * Adds interface aspects to the element which give the element meaning in the form of graphic and as a first step in user experience
+
+1) For: ` for value in array `, ` for (key, value) in array `, ` for (key, value, index) in array `
+* determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
+* decides the context in which every other action or setting will occur
+
+2) If ` if value === "123" ` ` if isValid(value) `
+* decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
+
+3) Atrributes: ` attr:name "foo", ` attr:name value `, ` attr:name toLowerCase(name) `
+* adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
+
+4). Styles: ` style:background "red" `
+* adds interface aspects to the element that give the element meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
 * *
+5. Classes: ` .foo `, ` .foo.bar ` 
+* * Classes 
+6. #id 
+7. actions
+8. animations
+9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
 
 ## Identification (or tagging)
@@ -221,7 +231,9 @@ Some functions will come pre-bundled in the framework, but more can be added eas
 Predefined functions:
 * date (format:string, value:timestamp|date) => string
 * get (path: string) => any
-* YYYYMMDD (date:any) => string // and many more formats as simple function names hhMM or simpler DD (gets only the day)
+* YYYYMMDD (date:any) => string // and many more formats as simple function names hhMM or simpler ` DD ` (gets only the day)
+* toLowerCase (value:string|number) => string // add many more string manipulation functions, e.g ` round(value, 3) `
+* stringify (value:object) => string // add object manipulation functions e.g. ` sum(values(object)) `
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
