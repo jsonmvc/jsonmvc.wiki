@@ -133,11 +133,16 @@ The assumption that the framework makes is that it consistency and reliability t
 
 ## CSS Classes
 
-Can be added both at element header but also in the element body
 Structure
-
 ```
 [.][className] [? conditional]
+```
+
+Examples:
+```
+.foo
+.`${item}-foo`
+.foo ? isVisible
 ```
 
 Examples:
@@ -189,6 +194,28 @@ Considerations for determining the animation syntax:
 * Inspiration 
 ** The Flutter engine (at least about the definition/syntax part)
 ** FLIP https://aerotwist.com/blog/flip-your-animations/
+
+#### SIMPLE VERSION
+
+Maybe a simple version can be provided after all focused only on element lifecycle through the use of conditionals and classes:
+```
+div(
+  .fade-in ? isShowing
+  .fade-out ? isHiding
+  .bounce ? isVisible
+) Text
+```
+
+A few conditionals can most of the hooks that a developer might be interested when doing simple things:
+* `isVisible` - the element becomes visible on the page
+* `isCreated` - the element was just appened to the dom - after how long does this make 
+
+The CSS can also be processed, made into an AST and then animation can be properly computed:
+https://github.com/csstree/csstree
+
+
+
+
 
 ## Patch and changes to the state
 Structure:
