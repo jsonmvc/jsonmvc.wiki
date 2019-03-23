@@ -172,10 +172,11 @@ Considerations for determining the animation syntax:
 * The animation engine uses a multi-element/tree representation - one element animations should be a specific case.
 * Animations cannot happen without elements existing - existance is determined by conditionals (which are state values) and nesting (when an element depends on another element to exist).
 * The animation engine should be in a continuum - e.g. not activated one an event occurs, but a permanent actor in the ui thread that somethings becomes idle.
-* Identification - elements that will be used in animations need a way to be identified.
+* Identification - elements that will be used in animations need a way to be identified both directly (tagged) and indirectly (children of a tagged element).
 * Triggers are state bound - an animation cannot start unless that triggering is added to the state. Eager execution will be possible until the patch is being processed by the state - but the patching system will determine if this can be handled eagerly.
-
-
+* Inspiration 
+** The Flutter engine (at least about the definition/syntax part)
+** FLIP https://aerotwist.com/blog/flip-your-animations/
 
 ## Patch and changes to the state
 Structure:
@@ -458,3 +459,9 @@ template1;
 
 let result = dom.compile(template2);
 console.log(result);
+
+## Other ideas
+* If computation/calculation happens in a web worker then debugging might be even more interesting as the ui thread is frozen but the workers as not - explore this idea space.
+
+
+
