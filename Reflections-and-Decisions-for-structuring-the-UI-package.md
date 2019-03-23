@@ -5,7 +5,7 @@ id: /person/id
 name: /person/name
 birthDate: /person/birthDate
 ---
-div.foo.bar#baz[name="person"][data-id=`person-${i}`] My name is {{ name }} born on {{ YYYYMMDD(birthDate) }}
+div.foo.bar#baz[name="person"][data-id=`person-${i}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ``` 
 
 The same thing but in extended format:
@@ -18,9 +18,8 @@ div(
   #baz
   attr:name "person"
   attr:data-id `person-${i}`
-) My name is {{ name }} born on {{ YYYYMMDD(birthDate) }}
+) My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
-
 
 With complex paths:
 ```
@@ -45,30 +44,43 @@ Precedence:
 2) If ` if value === "123" ` ` if isValid(value) `
 * decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
 
-3) Atrributes: ` attr:name "foo", ` attr:name value `, ` attr:name toLowerCase(name) `
+3) Atrributes: ` attr:name "foo", ` attr:name value `, ` attr:name toLowerCase(name) ` 
 * adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
 
 4). Styles: ` style:background "red" `
 * adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
-* * provide the values that can be used further in the processing/prettifying part of the element
-5. Classes: ` .foo `, ` .foo.bar `, `` .`color-${id}` `` 
-* * Classes 
+* provide the values that can be used further in the processing/prettifying part of the element
+
+5). Classes: ` .foo `, ` .foo.bar `, `` .`color-${id}` `` 
+* conditionals 
 6. #id 
 7. actions
 8. animations
 9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
+Access to any location can be be made at every location - not just top down - an attribute might require a css class if it's set or an action require an attribute. The only thing to ensure is that a loop cannot be made between two locations.
+
 Any of the above have the following extensions:
 
 1) Conditional execution:
 ```
-style:background "red" ? isNotValid(value)
+style:background "red" ? isNotValid
 
-// this can be added even on existence conditions
-if isValid ? inDevelopment
+// Conditional execution can be added even on existence conditions
+if isValid ? IN_DEV
 ```
+2) Debugger:
+```
+for item in items | debugger
 
+// Event on patches
+on:click 
+- add /foo 123 | debugger
+- remove /bar 
 
+// Even on conditionals
+.bg-yellow ? isPending | debugger
+```
 
 ## Identification (or tagging)
 
@@ -240,14 +252,22 @@ And a cached version & synced with data at run time. So in the event that they a
 Some functions will come pre-bundled in the framework, but more can be added easily.
 
 Predefined functions:
-* **get** (path: string) => any
-* ` format ` - **formatYYYYMMDD** (date:any) => string // and many more formats as simple function names ` formathhMM ` or simpler ` formatDD ` (gets only the day), or ` formatEuro ` for currency with symbol, ` formatMoney `, ` formatInch `, ` formatInt `, ` formatFloat `
-* ` to ` - **toLowerCase** (value:string|number) => string // add many more string manipulation functions, e.g ` round(value, 3) `
-* **stringify** (value:object) => string // add object manipulation functions e.g. ` sum(values(object)) `
-* ` env ` - **envIsConnected** => boolean // add run-time environment statuses (network, storage, permissions, etc)
-* **APP_TITLE** => text // add environment variables directly as is with uppercase letters - that's the only condition and which methods are not allowed to start with a capital letter - this way no more ` process.env.VAR ` access, ` IN_DEV `, ` IN_PROD `, ` IN_TEST `
-* ` is ` **isAnimating** => boolean // gives information about the element and the state in which it is, ` isValid `, ` isDirty `, ` isNotValid `
-* ` ` **contextAlone** // gives information about the context in which the element exists - this can be used in order to make the element behave differently when it is the only one in a ` for ` loop for example or ` isLast `, ` isFirst `
+---
+1) **get** (path: string) => any
+
+2) ` format ` - **formatYYYYMMDD** (date:any) => string // and many more formats as simple function names ` formathhMM ` or simpler ` formatDD ` (gets only the day), or ` formatEuro ` for currency with symbol, ` formatMoney `, ` formatInch `, ` formatInt `, ` formatFloat `
+
+3) ` to ` - **toLowerCase** (value:string|number) => string // add many more string manipulation functions, e.g ` round(value, 3) `
+
+4) **stringify** (value:object) => string // add object manipulation functions e.g. ` sum(values(object)) `
+
+5) ` env ` - **envIsConnected** => boolean // add run-time environment statuses (network, storage, permissions, etc)
+
+6) **APP_TITLE** => text // add environment variables directly as is with uppercase letters - that's the only condition and which methods are not allowed to start with a capital letter - this way no more ` process.env.VAR ` access, ` IN_DEV `, ` IN_PROD `, ` IN_TEST `
+
+7) ` is ` - **isAnimating** => boolean // gives information about the element and the state in which it is, ` isValid `, ` isDirty `, ` isNotValid `, ` isAlone `, ` isFirst `, ` isLast ` // gives information about the context in which the element exists - this can be used in order to make the element behave differently when it is the only one in a ` for ` loop
+
+8) ` has ` - ** hasChildren **, ` hasSiblings `, ` hasText `
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
