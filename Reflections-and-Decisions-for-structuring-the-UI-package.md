@@ -1,3 +1,54 @@
+## Syntax
+
+```
+id: /person/id
+name: /person/name
+birthDate: /person/birthDate
+---
+div.foo.bar#baz[name="person"][data-id=`person-${i}`] My name is {{ name }} born on {{ YYYYMMDD(birthDate) }}
+``` 
+
+The same thing but in extended format:
+```
+name: /person/name
+---
+div(
+  .foo
+  .bar
+  #baz
+  attr:name "person"
+  attr:data-id `person-${i}`
+) My name is {{ name }} born on {{ YYYYMMDD(birthDate) }}
+```
+
+
+With complex paths:
+```
+id: /collections/selectedId
+collection: `/collections/items/${id}
+items: /collections/list/<id>/items
+categoryId: /categories/active
+---
+div(
+  for (key, value) in items
+  if value.category ===  
+)
+
+```
+
+Precedence:
+1. for (key, value) in array
+* * determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
+* * decides the context in which every other action or setting will occur
+2. if value === "123"
+* * decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
+3. attr:name "foo"
+* * Adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
+4. style:background "red"
+* * Adds interface aspects to the element which give the element meaning in the form of graphic and as a first step in user experience
+* *
+
+
 ## Identification (or tagging)
 
 There should be a mechanism for tagging/labeling/id-ing elements for further referencing.
@@ -170,6 +221,7 @@ Some functions will come pre-bundled in the framework, but more can be added eas
 Predefined functions:
 * date (format:string, value:timestamp|date) => string
 * get (path: string) => any
+* YYYYMMDD (date:any) => string // and many more formats as simple function names hhMM or simpler DD (gets only the day)
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
