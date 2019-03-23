@@ -145,7 +145,19 @@ Examples:
 .foo
 ```
 
-## Animations:
+## Animations
+
+Animations need to be a first class citizen in the framework space. They are needed and desired and very hard to accomplish in other frameworks. The orchestration, computation, identification and specification should exist in the same syntax space for a simplified mental model.
+
+What is the most intuitive way to think about transitions? Let's break animation down:
+* Triggers
+* Registration
+* Life-cycle
+* Chaining / Timing
+* Transitions
+
+The declarative approach of the framework will allow for interesting things - like precalculations at compile time and generation of optimized code that does animation scoped to the local view.
+
 ```
 from: vuejs
 enter-class
@@ -462,6 +474,11 @@ console.log(result);
 
 ## Other ideas
 * If computation/calculation happens in a web worker then debugging might be even more interesting as the ui thread is frozen but the workers as not - explore this idea space.
+* Pre-calculation and generation of specific code can be incrementally added - e.g. until the generation engine for a specific functionality is ready, a function is invoked. When the engine can then precompute it will just replace the function call with optimized code.
+* New versions of the framework should only address performance and security aspects. In order words, the application/code never needs to change - what you write now is final - just the engine gets better and better.
+
+
+
 
 
 
