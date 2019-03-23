@@ -49,14 +49,25 @@ Precedence:
 * adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
 
 4). Styles: ` style:background "red" `
-* adds interface aspects to the element that give the element meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
-* *
-5. Classes: ` .foo `, ` .foo.bar ` 
+* adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
+* * provide the values that can be used further in the processing/prettifying part of the element
+5. Classes: ` .foo `, ` .foo.bar `, `` .`color-${id}` `` 
 * * Classes 
 6. #id 
 7. actions
 8. animations
 9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
+
+Any of the above have the following extensions:
+
+1) Conditional execution:
+```
+style:background "red" ? isNotValid(value)
+
+// this can be added even on existence conditions
+if isValid ? inDevelopment
+```
+
 
 
 ## Identification (or tagging)
@@ -229,11 +240,14 @@ And a cached version & synced with data at run time. So in the event that they a
 Some functions will come pre-bundled in the framework, but more can be added easily.
 
 Predefined functions:
-* date (format:string, value:timestamp|date) => string
-* get (path: string) => any
-* YYYYMMDD (date:any) => string // and many more formats as simple function names hhMM or simpler ` DD ` (gets only the day)
-* toLowerCase (value:string|number) => string // add many more string manipulation functions, e.g ` round(value, 3) `
-* stringify (value:object) => string // add object manipulation functions e.g. ` sum(values(object)) `
+* **get** (path: string) => any
+* ` format ` - **formatYYYYMMDD** (date:any) => string // and many more formats as simple function names ` formathhMM ` or simpler ` formatDD ` (gets only the day), or ` formatEuro ` for currency with symbol, ` formatMoney `, ` formatInch `, ` formatInt `, ` formatFloat `
+* ` to ` - **toLowerCase** (value:string|number) => string // add many more string manipulation functions, e.g ` round(value, 3) `
+* **stringify** (value:object) => string // add object manipulation functions e.g. ` sum(values(object)) `
+* ` env ` - **envIsConnected** => boolean // add run-time environment statuses (network, storage, permissions, etc)
+* **APP_TITLE** => text // add environment variables directly as is with uppercase letters - that's the only condition and which methods are not allowed to start with a capital letter - this way no more ` process.env.VAR ` access, ` IN_DEV `, ` IN_PROD `, ` IN_TEST `
+* ` is ` **isAnimating** => boolean // gives information about the element and the state in which it is, ` isValid `, ` isDirty `, ` isNotValid `
+* ` ` **contextAlone** // gives information about the context in which the element exists - this can be used in order to make the element behave differently when it is the only one in a ` for ` loop for example or ` isLast `, ` isFirst `
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
