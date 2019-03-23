@@ -98,26 +98,36 @@ article:
 
 *FUN FACT* Expressions are actually a short hand for models that instead of outputting the value to the state they keep the computation at the local level. They are `scoped and temporary models`.
 
-As much as possible this template system uses expressions to provide the most concise and intuitive way to use variables.
+### Usage
+
+As much as possible the template system uses expressions to provide the most concise and intuitive way to use variables.
 
 The only place where variables need the template brackets is in the element body:
 ```
 div Text {{ value }} content
 ```
 
-Instead of using directives, some functions are provided at runtime inside expressions:
+Instead of using directives with pipes (e.g. like in angular or other systems), some functions are provided at run time inside expressions:
 ```
-div Text {{ date('YYYY-MM-DD', value) }}
+div Text {{ date("YYYY-MM-DD", value) }}
 ```
 These are always provided in their curried version so that they are easily reusable.
 
-These global functions should be easily defined but at compile time so that they can be optimized:
+These global functions are declared and processed at compile time:
 ```
 globals: {
    date: (format, value) => formattedValue
 }
 ```
-Some functions will come pre-bundled in the framework, but more can be added easily. Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
+And a cached version & synced with data at run time. So in the event that they are called inside an element that is re-rendered but the variables on which it depends do not change, the computation will not be called again.
+
+Some functions will come pre-bundled in the framework, but more can be added easily.
+
+Predefined functions:
+* date (format:string, value:timestamp|date) => string
+* get (path: string) => any
+
+Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
 The assumption that the framework makes is that it consistency and reliability trump eager customization. So instead of customization, extending the framework is preferred.
 
@@ -134,6 +144,37 @@ Examples:
 ```
 .foo
 ```
+
+## Animations:
+```
+from: vuejs
+enter-class
+enter-active-class
+enter-to-class
+leave-class
+leave-active-class
+leave-to-class
+```
+
+Types of animation
+```
+Easing
+Offset & Delay
+Parenting
+Transformation
+Value change
+Masking
+
+https://cdn-images-1.medium.com/max/800/1*u7FTwsfdRf_tuSzYS0MKzw.gif
+```
+
+Considerations for determining the animation syntax:
+* The animation engine uses a multi-element/tree representation - one element animations should be a specific case.
+* Animations cannot happen without elements existing - existance is determined by conditionals (which are state values) and nesting (when an element depends on another element to exist).
+* The animation engine should be in a continuum - e.g. not activated one an event occurs, but a permanent actor in the ui thread that somethings becomes idle.
+* Identification - elements that will be used in animations need a way to be identified.
+* Triggers are state bound - an animation cannot start unless that triggering is added to the state. Eager execution will be possible until the patch is being processed by the state - but the patching system will determine if this can be handled eagerly.
+
 
 
 ## Patch and changes to the state
@@ -190,7 +231,9 @@ The end result will be more verbose but simpler code which is easier to debug an
 
 *NOTE*: ** Language subset ** move to models/controllers page. Expressions and functions can be written in a subset of a C syntax language - in this current development path JS is used but I see no reason why the AST can't be compiled to other languages as well making the environment in which the application runs irrelevant. Also this also brings up the opportunity to provide a canvas rendering or even a wasm compilation.
 
-#### Locally available variables:
+#### Patching system
+
+## Locally available variables:
 * `attr`: Gives access to all the properties the element has.
 * `isVisible`: true if the element is visible on the page. This is evaluated as required, e.g. if this is the conditional on a patch then it will be evaluated after the expression is evaluated and before adding the patch to the queue
 
