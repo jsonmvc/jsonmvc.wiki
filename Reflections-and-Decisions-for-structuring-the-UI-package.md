@@ -1,17 +1,54 @@
-Patch
+## Patch and changes to the state
+Structure:
+
 ```
-// Structure:
-// trigger operation path expression ? conditional
-on:click add /foo 123
-on:blur remove /foo "asd"
-on:mouseIn
-onchange	An HTML element has been changed
-onclick	The user clicks an HTML element
-onmouseover	The user moves the mouse over an HTML element
-onmouseout	The user moves the mouse away from an HTML element
-onkeydown	The user pushes a keyboard key
-onload
+[on:trigger(s)] [? conditional]
+- [operation] [path] [expression] [? conditional]`
+- ... more operations can be chained under the same trigger
 ```
+
+Examples:
+```
+on:click ? isVisible
+- add /foo 123
+- add /bam itemValue * 10 // with expression `itemValue * 10` that will be evaluated
+- remove /bar ? barValue > 10
+on:blur
+- remove `/foo/${id}` // with a path as an expression
+- remove bar // if the path does not start with a slash then an expression is used e.g. bar is a variable
+on:keyup:blur // triggers can be concatenated
+- add /foo attr.value
+```
+
+Rules:
+* patches will be determined by the captured event and the conditional
+* if more patches are queued the order in which they are specified in the element will be the order in which the patches will be applied
+* evaluation of the expression happens at the moment the patch is queued
+
+Steps:
+1. an event is captured and the first bubble up element with a patch is reached
+2. patches are selected if the type of event exist in the list of listeners
+3. patches are filtered based on the conditional result
+4. if patches have operations with dynamic paths these are evaluated - the default behavior of patches should be respected e.g. if any operation fails the patch fails.
+5. if patches have operations with expressions values these are evaluated
+
+*NOTE*: In order to speed up the patch parsing, patches are parsed at compile time and at render they are queued in preparation for a trigger. Only the expression is evaluated at trigger time IF its a dynamic value - otherwise this can be skipped. Also, conditions can be prepared in advanced so that a verification of which patches have conditions is made at compile time rather than run time.
+
+*NOTE*: In order to speed up the patching, generate code for the specific computations (e.g. processing dynamic paths or expressions) without function calls. This increases the application bundle a bit but makes debugging much easier as the stack trace is reduced and also provides better performance as no new encapsulation is needed.
+
+*NOTE*: Before applying patches, if the `path` is used inside the element (e.g. self feeding) then there is an opportunity for an eager computation and feed the change straight to the view before it reaches the datastore. This way things can be instantaneously but also reevaluated after the store has finalized applying the patch.
+
+*NOTE*: **Opportunity**! The patch apply method and process can be determined at compile time so as to avoid a very expensive tree search of the given path. ALSO! because datastore listeners are known at compile time, the intense process of figuring out which listener will be triggered when something changes will be minimal!
+The end result will be more verbose but simpler code which is easier to debug and optimize! A very similar process to what `Svelte` is trying to achieve.
+
+*NOTE* Variable names like `attr` or `isVisible` will not be able to be used by the user when specifying the ui paths
+
+*NOTE*: ** Language subset ** move to models/controllers page. Expressions and functions can be written in a subset of a C syntax language - in this current development path JS is used but I see no reason why the AST can't be compiled to other languages as well making the environment in which the application runs irrelevant. Also this also brings up the opportunity to provide a canvas rendering or even a wasm compilation.
+
+#### Locally available variables:
+* `attr`: Gives access to all the properties the element has.
+* `isVisible`: true if the element is visible on the page. This is evaluated as required, e.g. if this is the conditional on a patch then it will be evaluated after the expression is evaluated and before adding the patch to the queue
+
 .db
   .f1.b Sample form
   div#email-field.f4(
@@ -20,8 +57,10 @@ onload
     // something needs to be said about the following line
     .red ? !isValid
     .`item-${index}`
-    patch add /foo/bar 123 ? isValid
-    patch:blur add /foo/bar "test"
+    on:click:tap
+    - add /foo/bar 123 ? isValid
+    on:blur
+    - add /foo/bar "test"
     if isValid
     for (value, key, index) in errors
     html contentVariable
