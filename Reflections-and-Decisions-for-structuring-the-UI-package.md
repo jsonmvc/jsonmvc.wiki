@@ -1,3 +1,141 @@
+## Expressions
+
+Assignation is not allowed anywhere in expressions. This can cause serious issues for rendering.
+
+Example:
+```
+title: /article/title
+---
+div Text is {{ (title = 23) }}
+```
+This will be flagged during development (with a console error or a debugger) and ignored during production.
+
+
+## Elements
+
+Elements are composed from a header and body
+
+```
+div Text
+```
+The element header is `div` and the element body is `Text`
+
+```
+div(
+  .bar
+) Text
+```
+The header is still div.bar and the body is still `Text`
+
+The header has two parts, a short version:
+```
+.foo.bar.baz#foo[name="bar"] Bam
+```
+Which will create the element `<div class="foo bar baz" id="foo" name="bar">Bam</div>`
+
+Or an expanded version:
+```
+.foo(
+  .bar
+  .baz
+  #foo
+  [name] "bar"
+) Bam
+```
+Which produces the same result.
+
+The short version can declare only the following:
+* Classes: simple `.foo` or dynamic `` .`foo-${itemId}` ``
+* IDs: simple `#foo` or dynamic `` #`foo-${itemId}` ``
+* Attributes: simple `[data-id="foo"]` or dynamic `` [data-id=itemId] ``
+
+The extended version has more declarations and more capabilities e.g. conditionals or comments
+
+## Variables
+
+There are two types of variables: state variables and partial models.
+
+### State Variables
+These are declared in the view header and are available globally in the view.
+
+Ways to declare state variables:
+
+1. As a path:
+```
+foo: /foo
+list: /articles/filtered/list
+```
+
+2. As an expression:
+```
+// Static value
+dateFormat: "YYYY-MM-DD"
+
+// Evaluated at run time after the `title` value is retrieved from the state
+titleTrimed: trim(23, title)
+
+// Can rely on the value produced by other expressions
+titleReadyForUI: titleTrimed + '...'
+
+// For dynamic paths expressions can be used with the `get` global
+id: /articles/selectedId
+title: get(`/articles/list/${id}/title`)
+```
+*NOTE*: The `get` call will ensure that when the value changes in the datastore the value will be updated in the view as well - for views, the get function works also as a sync.
+
+3. As a map of the above
+```
+id: /articles/selectedId
+dateFormat: "YYYY-MM-DD"
+article:
+  title: get(`/articles/list/${id}/title`)
+  summary: trim(23, get(`/articles/list/${id}/summary`))
+  dates:
+    createdAt: date(dateFormat, get(`/articles/list/${id}/createdAt`)
+    updatedAt: date(dateFormat, get(`/articles/list/${id}/updatedAt`)
+```
+*NOTE*: If an expression can't be evaluated or a path doesn't exist, the `article` object will still be created with the remaining values.
+
+*FUN FACT* Expressions are actually a short hand for models that instead of outputting the value to the state they keep the computation at the local level. They are `scoped and temporary models`.
+
+As much as possible this template system uses expressions to provide the most concise and intuitive way to use variables.
+
+The only place where variables need the template brackets is in the element body:
+```
+div Text {{ value }} content
+```
+
+Instead of using directives, some functions are provided at runtime inside expressions:
+```
+div Text {{ date('YYYY-MM-DD', value) }}
+```
+These are always provided in their curried version so that they are easily reusable.
+
+These global functions should be easily defined but at compile time so that they can be optimized:
+```
+globals: {
+   date: (format, value) => formattedValue
+}
+```
+Some functions will come pre-bundled in the framework, but more can be added easily. Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
+
+The assumption that the framework makes is that it consistency and reliability trump eager customization. So instead of customization, extending the framework is preferred.
+
+## CSS Classes
+
+Can be added both at element header but also in the element body
+Structure
+
+```
+[.][className] [? conditional]
+```
+
+Examples:
+```
+.foo
+```
+
+
 ## Patch and changes to the state
 Structure:
 
@@ -13,10 +151,15 @@ on:click ? isVisible
 - add /foo 123
 - add /bam itemValue * 10 // with expression `itemValue * 10` that will be evaluated
 - remove /bar ? barValue > 10
+
 on:blur
 - remove `/foo/${id}` // with a path as an expression
 - remove bar // if the path does not start with a slash then an expression is used e.g. bar is a variable
+
 on:keyup:blur // triggers can be concatenated
+- add /foo attr.value
+
+on:click | debugger // this will give a stepped debugger OR a place a debugger at the end of the patch evaluation before it is sent to the data store (a stepped debugger is nicer)
 - add /foo attr.value
 ```
 
@@ -29,8 +172,10 @@ Steps:
 1. an event is captured and the first bubble up element with a patch is reached
 2. patches are selected if the type of event exist in the list of listeners
 3. patches are filtered based on the conditional result
-4. if patches have operations with dynamic paths these are evaluated - the default behavior of patches should be respected e.g. if any operation fails the patch fails.
-5. if patches have operations with expressions values these are evaluated
+4. if patches have operations with dynamic paths these are now evaluated - the default behavior of patches should be respected e.g. if any operation fails, the patch fails.
+5. if patches have operations with expression values, these are now evaluated
+6. [optional] if the op paths are used in the UI then a quick update can occur at this step
+7. the patches are applied on the datastore and the process ends
 
 *NOTE*: In order to speed up the patch parsing, patches are parsed at compile time and at render they are queued in preparation for a trigger. Only the expression is evaluated at trigger time IF its a dynamic value - otherwise this can be skipped. Also, conditions can be prepared in advanced so that a verification of which patches have conditions is made at compile time rather than run time.
 
