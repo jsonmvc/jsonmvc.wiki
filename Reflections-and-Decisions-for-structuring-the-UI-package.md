@@ -1,3 +1,48 @@
+## Identification (or tagging)
+
+There should be a mechanism for tagging/labeling/id-ing elements for further referencing.
+
+This tagging will be used in:
+* animations
+* testing
+* forms
+* controllers
+
+Specification:
+* Each tag should be unique for the current view.
+* Should this be transparent to the final html? If so maybe through a [data-element-tag]
+
+The id can be a) relative b) scoped or c) unique. The unique id is easy to generate automatically but very hard to define by a developer and keep track of.
+
+It should follow a certain pattern of specificity - e.g. element type, function and context.
+
+For example iterating over a collection will produce an id of the element.
+
+## Datasets
+
+Instead of using the [attribute] syntax maybe a simpler `data` one is more beneficial to properly specify the intent.
+
+```
+div(
+  data:id 123
+)
+```
+
+This will produce `<div data-id="123"></div>`
+
+## Attributes
+
+Examples
+```
+// same as a css selector would (but without the modifiers)
+div[name="foo"]
+
+// using the namespace
+div(
+  attr:name "foo"
+)
+```
+
 ## Expressions
 
 Assignation is not allowed anywhere in expressions. This can cause serious issues for rendering.
@@ -9,7 +54,6 @@ title: /article/title
 div Text is {{ (title = 23) }}
 ```
 This will be flagged during development (with a console error or a debugger) and ignored during production.
-
 
 ## Elements
 
@@ -39,7 +83,7 @@ Or an expanded version:
   .bar
   .baz
   #foo
-  [name] "bar"
+  attr:name "bar"
 ) Bam
 ```
 Which produces the same result.
@@ -145,9 +189,18 @@ Examples:
 .foo ? isVisible
 ```
 
+## ID
+
+Structure
+```
+#[idname] [? conditional]
+```
+
 Examples:
 ```
-.foo
+#foo
+#`${itemId}-foo`
+#foo ? isVisible
 ```
 
 ## Animations
@@ -204,14 +257,47 @@ div(
   .fade-out ? isHiding
   .bounce ? isVisible
 ) Text
-```
 
-A few conditionals can most of the hooks that a developer might be interested when doing simple things:
-* `isVisible` - the element becomes visible on the page
-* `isCreated` - the element was just appened to the dom - after how long does this make 
+input(
+  .bg-yellow.slow ? isEditing
+  .bg-red.slow ? isInvalid && isTouched
+  .bg-green.fast ? isValid
+)
+```
 
 The CSS can also be processed, made into an AST and then animation can be properly computed:
 https://github.com/csstree/csstree
+
+## Conditionals
+
+A few conditionals can most of the hooks that a developer might be interested when doing simple things:
+
+#### Elements
+* `isVisible` - the element becomes visible on the page
+* `isCreated` - the element was just appened to the dom - after how long does this make
+
+#### Form elements
+* `isInvalid` 
+* `isValid`
+* `isTouched`
+* `isDirty`
+* `isPristine`
+
+For forms these can also be called as functions
+```
+input(
+  tag "emailInput"
+  .border-red ? isInvalid && isDirty
+)
+.bg-red(
+  if isInvalid("emailInput") && isDirty("emailInput")
+) There is an error!
+```
+
+
+
+
+
 
 
 
