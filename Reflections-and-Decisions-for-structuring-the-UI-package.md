@@ -24,7 +24,7 @@ type: /item/type
 ---
 .foo(
   if type === "ok"
-) The item name is {{ id }}
+) The item name is {{ name }}
 
 ```
 
@@ -36,37 +36,67 @@ date: /item/createdAt
 ---
 .foo(
   if type === "ok"
-) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+) The item name is {{ name }} and was created on {{ formatYYYYMMDD(date) }}
 ```
 
 #### Example 6
 ```
-id: /items/selectedId
-name: `/items/list/${id}/name`
-type: `/items/list/${id}/type
-date: `/items/list/${id}/createdAt
+items: /items/list
 ---
-.foo(
-  if type === "ok"
-) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+.bar(
+  for value in items
+  on:click
+  - add /items/selectedId value.id
+) Click me to select item {{ value.id }}
 ```
 
 #### Example 7
 ```
+items: /items/list
 id: /items/selectedId
 name: `/items/list/${id}/name`
-type: `/items/list/${id}/type
+type: `/items/list/${id}/type`
 date: `/items/list/${id}/createdAt
 ---
+.bar(
+  for value in items
+  on:click
+  - add /items/selectedId value.id
+) Select item {{ value.id }}
+
 .foo(
   if type === "ok"
-) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+) The item name is {{ name }} and was created on {{ formatYYYYMMDD(date) }}
 ```
 
 #### Example 8
 ```
+items: /items/list
+id: /items/selectedId
+itemRef: `/items/list/${id}`
+item:
+  name: itemRef.name
+  isOk: itemRef.type === "ok"
+  date: itemRef.date
+---
+.bar(
+  for value in items
+  on:click
+  - add /items/selectedId value.id
+) Select item {{ value.id }}
+
+.foo(
+  if item.isOk
+  vars:date formatYYYYMMDD(item.date)
+) The item name is {{ item.name }} and was created on {{ vars.date }}
+```
+*NOTE*: You don't need to do extra verifications like `item && item.type` in order to avoid errors. The framework handles these gracefully.
+*NOTE*: `vars` allows you do create locally scoped variables
+
+#### Example 9
+```
 div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
-``` 
+```
 
 The same thing but in extended format:
 ```
@@ -102,41 +132,90 @@ Precedence:
 - ` for value in array `
 - ` for (key, value) in array `
 - ` for (key, value, index) in array `
-* determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
-* decides the context in which every other action or setting will occur
+
+Determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
+
+Decides the context in which every other action or setting will occur
 
 2) **if**
 - ` if value === "123" `
 - ` if isValid(value) `
+- ` if isValid(value) && isVisible `
 
-Decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
+Extended as array:
+```
+if:
+- isValid(value)
+- isVisible
+- || type === "ok" && list.length > 0
+```
+Can be used later as ` if[0] `, ` if[1] `, ` if[2] `
 
-3) **attr**
+Extended as object:
+```
+if:
+  theContentIsAvailable: isValid(value)
+  element:
+    isVisible: isVisible
+    isCompatible: || type === "ok" && list.length > 0
+```
+
+Decides if the element will exist - it won't be included in the DOM until the result is ` true `.
+Only the end values are considered.
+` if.element.isVisible ` can be used later
+
+3) **vars**
+- ` vars:sampleText "foo" `
+- ` vars:date formatYYYYMMDD(item.date) `
+
+Extended as object
+```
+vars:
+  sampleText: "foo"
+  date: formatYYYYMMDD(item.date)
+  item:
+    name: fooBar.realName
+    date: formatYYYYMMDD(item.date)
+```
+
+Allows the creation of locally scoped (and available to children) variables through the use of ` vars.item ` or ` vars.item.name `
+
+4) **attr**
 - ` attr:name "foo"
 - ` attr:type "text" `
 - ` attr:name value `
 - ` attr:name toLowerCase(name) ` 
 
-Adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
+Adds structural aspects to the element.
 
-4) **style**
-- ` style:background "red" `
-- ` style:color attr.color `
+5) **style**
+- ` style background "red" `
+- ` style color attr.color `
 
 Adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
 
 Provides the values that can be used further in the processing/prettifying part of the element
 
-5) ** . ** (classes)
-- ` .foo `
-- ` .foo.bar `
+6) ** class ** 
+- ` class foo `
+- ` class foo bar `
 - `` .`color-${id}` `` 
 
-6) ** # ** (identification)
-- ` #id `
-- `` #`item-${id}` ``
-
-This with a certain format can be used for testing and animation identification through things like ` #elementType-actionType-variant-uniqueId ` which can be selected easily with ` [id^="elementType"] ` in Cypress this is not the best option considered - but in this framework this can be used as it will not change, here is more intentful than just an attribute
+7) ** id ** (identification)
+- ` id "uniqueName"`
+- `` id `item-${id}` ``
+```
+id
+- category
+- type
+- id
+```
+```
+id
+  name "sampleName"
+  id item.id
+```
+This provides a way to provide an unique or definitive way to reference or access this element. A schema can be put in place e.g. ` elementType `, ` actionType `,  ` variant `, so that to provide both context and identification. This may or may not be the ` id ` that ends up in the DOM.
 
 7). Triggers and Patches
 ```
@@ -468,8 +547,8 @@ Considerations for determining the animation syntax:
 * Identification - elements that will be used in animations need a way to be identified both directly (tagged) and indirectly (children of a tagged element).
 * Triggers are state bound - an animation cannot start unless that triggering is added to the state. Eager execution will be possible until the patch is being processed by the state - but the patching system will determine if this can be handled eagerly.
 * Inspiration 
-** The Flutter engine (at least about the definition/syntax part)
-** FLIP https://aerotwist.com/blog/flip-your-animations/
+  ** The Flutter engine (at least about the definition/syntax part)
+  ** FLIP https://aerotwist.com/blog/flip-your-animations/
 
 #### SIMPLE VERSION
 
@@ -812,9 +891,4 @@ console.log(result);
 * If computation/calculation happens in a web worker then debugging might be even more interesting as the ui thread is frozen but the workers as not - explore this idea space.
 * Pre-calculation and generation of specific code can be incrementally added - e.g. until the generation engine for a specific functionality is ready, a function is invoked. When the engine can then precompute it will just replace the function call with optimized code.
 * New versions of the framework should only address performance and security aspects. In order words, the application/code never needs to change - what you write now is final - just the engine gets better and better.
-
-
-
-
-
-
+```
