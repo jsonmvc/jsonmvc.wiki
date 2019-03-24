@@ -1,11 +1,13 @@
 ## Syntax
 
+
+Variable names are orderd by word length - usually shorter names tend to be more generic ` name ` vs ` personName ` which would also mean that these might be used in the longer names in path expressions.
 ```
 id: /person/id
 name: /person/name
 birthDate: /person/birthDate
 ---
-div.foo.bar#baz[name="person"][data-id=`person-${i}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
+div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ``` 
 
 The same thing but in extended format:
@@ -13,11 +15,11 @@ The same thing but in extended format:
 name: /person/name
 ---
 div(
+  attr:name "person" // shorter first with the same consideration as per paths - shorter might mean more stable
+  attr:data-id `person-${id}-${attr.name}`
   .foo
-  .bar
+  .bar.bam
   #baz
-  attr:name "person"
-  attr:data-id `person-${i}`
 ) My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
 
@@ -52,10 +54,26 @@ Precedence:
 * provide the values that can be used further in the processing/prettifying part of the element
 
 5). Classes: ` .foo `, ` .foo.bar `, `` .`color-${id}` `` 
-* conditionals 
-6. #id 
-7. actions
-8. animations
+
+6). Identification: ` #id `, `` #`item-${id}` ``, this with a certain format can be used for testing and animation identification through things like ` #elementType-actionType-variant-uniqueId ` which can be selected easily with ` [id^="elementType"] ` in Cypress this is not the best option considered - but in this framework this can be used as it will not change, here is more intentful than just an attribute
+
+7). triggers and patches
+```
+on:click
+- add /foo "bar"
+```
+or
+```
+on:blur
+- add `/foo/${id} formatMoney(barValue + attr.value) // this way the value can be processed right before sending the patch thus reducing some logic from the receiving end
+- remove /bam
+- add /foo/saveDate get("/time/ms")
+- add /baz get(attr.aPathDefinedEarlier)
+```
+
+8. Animations: ` animate fadeIn ? isVisible `, ` animate:afterNext ? nextAnimationFinished
+
+
 9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
 Access to any location can be be made at every location - not just top down - an attribute might require a css class if it's set or an action require an attribute. The only thing to ensure is that a loop cannot be made between two locations.
@@ -268,6 +286,10 @@ Predefined functions:
 7) ` is ` - **isAnimating** => boolean // gives information about the element and the state in which it is, ` isValid `, ` isDirty `, ` isNotValid `, ` isAlone `, ` isFirst `, ` isLast ` // gives information about the context in which the element exists - this can be used in order to make the element behave differently when it is the only one in a ` for ` loop
 
 8) ` has ` - ** hasChildren **, ` hasSiblings `, ` hasText `
+
+9) ` next ` - ** nextHasStartedAnimation **, ` nextIsValid ` is used to get information about the next element
+
+10) ` prev ` - ** presHasFinishedAnimation `, ` prevHasChildren `, ` prevIsValid `
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
