@@ -113,8 +113,7 @@ on:click
 ```
 animate
 - fadeIn easeInOut ? isCreated @ 200 // will apply the animation after 200 ms
-
-
+if isValid @ 200 + attr.value
 ```
 ## Identification (or tagging)
 
@@ -303,9 +302,9 @@ Predefined functions:
 
 8) ` has ` - ** hasChildren **, ` hasSiblings `, ` hasText `
 
-9) ` next ` - ** nextHasStartedAnimation **, ` nextIsValid ` is used to get information about the next element
+9) ` next ` - ** next.hasStartedAnimation **, ` next.isValid `, ` next.attr.name ` is used to get information about the next element
 
-10) ` prev ` - ** presHasFinishedAnimation `, ` prevHasChildren `, ` prevIsValid `
+10) ` prev ` - ** prev.hasFinishedAnimation `, ` prev.hasChildren `, ` prev.isValid `, ` prev.style.background `
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
