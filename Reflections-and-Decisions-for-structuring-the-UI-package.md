@@ -150,17 +150,7 @@ div(
 ) Test
 ```
 
-#### Example 14 - Styles
-```
-div(
-  style:backgroundColor "red"
-  style:
-    color: "green"
-    fontSize: "13px"
-) Test
-```
-
-#### Example 15 - One line
+#### Example 14 - One line
 ```
 div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
