@@ -7,7 +7,7 @@ div Text
 
 #### Example 2
 ```
-.foo#bar 123
+.foo 123
 ```
 
 #### Example 3
@@ -17,7 +17,7 @@ name: /item/name
 .foo The item name is {{ name }}
 ```
 
-Example 4
+#### Example 4
 ```
 name: /item/name
 type: /item/type
@@ -30,10 +30,41 @@ type: /item/type
 
 #### Example 5
 ```
-id: /person/id
-name: /person/name
-birthDate: /person/birthDate
+name: /item/name
+type: /item/type
+date: /item/createdAt
 ---
+.foo(
+  if type === "ok"
+) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+```
+
+#### Example 6
+```
+id: /items/selectedId
+name: `/items/list/${id}/name`
+type: `/items/list/${id}/type
+date: `/items/list/${id}/createdAt
+---
+.foo(
+  if type === "ok"
+) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+```
+
+#### Example 7
+```
+id: /items/selectedId
+name: `/items/list/${id}/name`
+type: `/items/list/${id}/type
+date: `/items/list/${id}/createdAt
+---
+.foo(
+  if type === "ok"
+) The item name is {{ id }} and was created on {{ formatYYYYMMDD(date) }}
+```
+
+#### Example 8
+```
 div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ``` 
 
