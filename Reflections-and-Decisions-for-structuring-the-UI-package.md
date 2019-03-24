@@ -1,7 +1,34 @@
 ## Syntax
 
+#### Example 1
+```
+div Text
+```
 
-Variable names are orderd by word length - usually shorter names tend to be more generic ` name ` vs ` personName ` which would also mean that these might be used in the longer names in path expressions.
+#### Example 2
+```
+.foo#bar 123
+```
+
+#### Example 3
+```
+name: /item/name
+---
+.foo The item name is {{ name }}
+```
+
+Example 4
+```
+name: /item/name
+type: /item/type
+---
+.foo(
+  if type === "ok"
+) The item name is {{ id }}
+
+```
+
+#### Example 5
 ```
 id: /person/id
 name: /person/name
@@ -15,7 +42,7 @@ The same thing but in extended format:
 name: /person/name
 ---
 div(
-  attr:name "person" // shorter first with the same consideration as per paths - shorter might mean more stable
+  attr:name "person"
   attr:data-id `person-${id}-${attr.name}`
   .foo
   .bar.bam
@@ -23,11 +50,12 @@ div(
 ) My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
 
+Variable names and same category (attr, classes, etc) are ordered by word length - usually shorter names tend to be more generic ` name ` vs ` personName ` which would also mean that these might be used in the longer names in path expressions.
+
 With complex paths:
 ```
 id: /collections/selectedId
-collection: `/collections/items/${id}
-items: /collections/list/<id>/items
+item: `/collections/items/${id}`
 categoryId: /categories/active
 ---
 div(
@@ -39,23 +67,45 @@ div(
 
 Precedence:
 
-1) For: ` for value in array `, ` for (key, value) in array `, ` for (key, value, index) in array `
+1) **for**
+- ` for value in array `
+- ` for (key, value) in array `
+- ` for (key, value, index) in array `
 * determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
 * decides the context in which every other action or setting will occur
 
-2) If ` if value === "123" ` ` if isValid(value) `
-* decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
+2) **if**
+- ` if value === "123" `
+- ` if isValid(value) `
 
-3) Atrributes: ` attr:name "foo", ` attr:name value `, ` attr:name toLowerCase(name) ` 
-* adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
+Decides if the element will exist a) won't be included in the DOM b) will be in a hot state if the decision is reverted 
 
-4). Styles: ` style:background "red" `
-* adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
-* provide the values that can be used further in the processing/prettifying part of the element
+3) **attr**
+- ` attr:name "foo"
+- ` attr:type "text" `
+- ` attr:name value `
+- ` attr:name toLowerCase(name) ` 
 
-5). Classes: ` .foo `, ` .foo.bar `, `` .`color-${id}` `` 
+Adds structural aspects to the element which can be red by the following statements - which means that these can be used as temporary variables that be referenced in the next section - THIS SOLVES THE RUN-TIME DECLARATION OF VARIABLES!
 
-6). Identification: ` #id `, `` #`item-${id}` ``, this with a certain format can be used for testing and animation identification through things like ` #elementType-actionType-variant-uniqueId ` which can be selected easily with ` [id^="elementType"] ` in Cypress this is not the best option considered - but in this framework this can be used as it will not change, here is more intentful than just an attribute
+4) **style**
+- ` style:background "red" `
+- ` style:color attr.color `
+
+Adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
+
+Provides the values that can be used further in the processing/prettifying part of the element
+
+5) ** . ** (classes)
+- ` .foo `
+- ` .foo.bar `
+- `` .`color-${id}` `` 
+
+6) ** # ** (identification)
+- ` #id `
+- `` #`item-${id}` ``
+
+This with a certain format can be used for testing and animation identification through things like ` #elementType-actionType-variant-uniqueId ` which can be selected easily with ` [id^="elementType"] ` in Cypress this is not the best option considered - but in this framework this can be used as it will not change, here is more intentful than just an attribute
 
 7). Triggers and Patches
 ```
