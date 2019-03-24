@@ -57,7 +57,7 @@ Precedence:
 
 6). Identification: ` #id `, `` #`item-${id}` ``, this with a certain format can be used for testing and animation identification through things like ` #elementType-actionType-variant-uniqueId ` which can be selected easily with ` [id^="elementType"] ` in Cypress this is not the best option considered - but in this framework this can be used as it will not change, here is more intentful than just an attribute
 
-7). triggers and patches
+7). Triggers and Patches
 ```
 on:click
 - add /foo "bar"
@@ -71,8 +71,17 @@ on:blur
 - add /baz get(attr.aPathDefinedEarlier)
 ```
 
-8. Animations: ` animate fadeIn ? isVisible `, ` animate:afterNext ? nextAnimationFinished
-
+8. Animations:
+```
+animate
+- fadeIn ? isShowing 
+- slideUp ? isHiding
+```
+or
+```
+animate
+- translateX(10) ? nextAnimationStarted @ 200 // this will add a 200ms delay
+- translateY(10) ? nextAnimation
 
 9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
@@ -80,26 +89,33 @@ Access to any location can be be made at every location - not just top down - an
 
 Any of the above have the following extensions:
 
-1) Conditional execution:
+1) **?** - conditional execution:
 ```
 style:background "red" ? isNotValid
 
 // Conditional execution can be added even on existence conditions
 if isValid ? IN_DEV
 ```
-2) Debugger:
+2) **|** - debugging and analysis tools  
 ```
 for item in items | debugger
 
 // Event on patches
 on:click 
-- add /foo 123 | debugger
+- add /foo 123 | stepper
 - remove /bar 
 
 // Even on conditionals
-.bg-yellow ? isPending | debugger
+.bg-yellow ? isPending | recorder
 ```
 
+3) **@** - delay execution
+```
+animate
+- fadeIn easeInOut ? isCreated @ 200 // will apply the animation after 200 ms
+
+
+```
 ## Identification (or tagging)
 
 There should be a mechanism for tagging/labeling/id-ing elements for further referencing.
