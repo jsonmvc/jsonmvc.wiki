@@ -80,8 +80,13 @@ animate
 or
 ```
 animate
-- translateX(10) ? nextAnimationStarted @ 200 // this will add a 200ms delay
-- translateY(10) ? nextAnimation
+- translateX 10 ? nextAnimationStarted @ 200 // this will add a 200ms delay
+- translateY 10 ? nextAnimation
+```
+There are many actions that can be configured by animations - similar to the patch syntax where several placeholders can be defined (e.g. op, path, value) here this can be (transitionName, argument(s))
+
+
+
 
 9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
@@ -305,6 +310,8 @@ Predefined functions:
 9) ` next ` - ** next.hasStartedAnimation **, ` next.isValid `, ` next.attr.name ` is used to get information about the next element
 
 10) ` prev ` - ** prev.hasFinishedAnimation `, ` prev.hasChildren `, ` prev.isValid `, ` prev.style.background `
+
+11) ` parent ` - ** parent.isLoading **
 
 Overwriting will not be possible and things like `date` will be considered `reserved` by the platform. This can throw developers off so it must be carefully explained so that unnecessary forking/PRs and time/effort from those developers be spared.
 
