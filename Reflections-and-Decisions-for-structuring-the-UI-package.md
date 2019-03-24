@@ -126,18 +126,39 @@ div(
 
 ```
 
-Precedence:
+## Element body and precedence
 
-1) **for**
-- ` for value in array `
-- ` for (key, value) in array `
-- ` for (key, value, index) in array `
+1) **forEach**
 
 Determines if the element is rendered or not a) the array can be empty and no elements will need creating b) there is at least one element which makes the instantiation happen
 
-Decides the context in which every other action or setting will occur
+- ` forEach items `
+- ` forEach [item1, item2, item3]
+
+Then use as ` forEach.value `, ` forEach.key `,  ` forEach.index `, ` forEach.array `, ` forEach.length `
+
+Extened as array:
+```
+forEach:
+- item1
+- item2
+- item3
+```
+
+Extended as object:
+```
+forEach:
+  firstItem: item1
+  otherItem: item2
+```
+
+
 
 2) **if**
+
+Decides if the element will exist - it won't be included in the DOM until the result is ` true `.
+Only the end values are considered.
+
 - ` if value === "123" `
 - ` if isValid(value) `
 - ` if isValid(value) && isVisible `
@@ -159,16 +180,25 @@ if:
     isVisible: isVisible
     isCompatible: || type === "ok" && list.length > 0
 ```
-
-Decides if the element will exist - it won't be included in the DOM until the result is ` true `.
-Only the end values are considered.
-` if.element.isVisible ` can be used later
+Can be used later as ` if.theContentIsAvailable `, ` if.element.isVisible `
 
 3) **vars**
+Allows the creation of locally scoped (and available to children) variables through the use of ` vars.item ` or ` vars.item.name `
+
 - ` vars:sampleText "foo" `
 - ` vars:date formatYYYYMMDD(item.date) `
 
-Extended as object
+Extended as array:
+```
+vars:
+- "foo"
+- formatYYYYMMDD(item.date)
+- fooBar.realName
+```
+
+And use later as ` vars[0] `,  ` vars[1] `,  ` vars[2] `
+
+Extended as object:
 ```
 vars:
   sampleText: "foo"
@@ -178,7 +208,6 @@ vars:
     date: formatYYYYMMDD(item.date)
 ```
 
-Allows the creation of locally scoped (and available to children) variables through the use of ` vars.item ` or ` vars.item.name `
 
 4) **attr**
 - ` attr:name "foo"
