@@ -1,23 +1,33 @@
 ## Syntax
 
-#### Example 1
+#### Example 1 - The simplest view possible
 ```
 div Text
 ```
 
-#### Example 2
+#### Example 2 - Add a class name
+
+*NOTE*: If the element is not specified, it will be created as a `div` by default.  
+
 ```
 .foo 123
 ```
 
-#### Example 3
+#### Example 3 - Access the data-store and use the value
 ```
 name: /item/name
 ---
 .foo The item name is {{ name }}
 ```
 
-#### Example 4
+#### Example 4 - Process values inside the template
+```
+date: /item/createdAt
+---
+.foo The date is {{ format.YYYYMMDD(date) }}
+```
+
+#### Example 5 - Create or remove an element based on a condition
 ```
 name: /item/name
 type: /item/type
@@ -28,72 +38,129 @@ type: /item/type
 
 ```
 
-#### Example 5
-```
-name: /item/name
-type: /item/type
-date: /item/createdAt
----
-.foo(
-  if type === "ok"
-) The item name is {{ name }} and was created on {{ formatYYYYMMDD(date) }}
-```
-
-#### Example 6
+#### Example 6 - forEach loop
 ```
 items: /items/list
 ---
-.bar(
-  for value in items
-  on:click
-  - add /items/selectedId value.id
-) Click me to select item {{ value.id }}
+div(
+  forEach items
+)
+  div item value is {{ forEach.value }}
+  div item key is {{ forEach.key }}
+  div item index is {{ forEach.index }}
+  div all items can still be accessed with {{ forEach.list }}
 ```
 
-#### Example 7
+#### Example 7 - Nested forEach loop
+```
+items: /items/list
+---
+div(
+  forEach items
+)
+  div Example with nested loops for {{ forEach.value.name }}
+  div(
+    forEach forEach.value.subItems
+  )
+    div subItem value is {{ forEach.value }}
+    div subItem key is {{ forEach.key }}
+    div subItem index is {{ forEach.index }}
+    div parent value is {{ forEach.outer.value }}
+    div parent key is {{ forEach.outer.key }}
+    div parent index is {{ forEach.outer.index }}
+```
+
+#### Example 8 - Data access can be declared also inside the view
+```
+div(
+  forEach get("/items/list")
+) The name of the item is {{ get(`/names/${forEach.key}`) }}
+```
+
+#### Example 9 - Select an item from a list
 ```
 items: /items/list
 id: /items/selectedId
 name: `/items/list/${id}/name`
-type: `/items/list/${id}/type`
-date: `/items/list/${id}/createdAt
 ---
-.bar(
-  for value in items
-  on:click
-  - add /items/selectedId value.id
-) Select item {{ value.id }}
+.flex
+  button(
+    forEach items
+    on:click add /items/selectedId forEach.value.id
+  ) {{ forEach.value.name }}
 
-.foo(
-  if type === "ok"
-) The item name is {{ name }} and was created on {{ formatYYYYMMDD(date) }}
+div(
+  if isNotEmpty(id)
+) The item name is {{ name }}
 ```
 
-#### Example 8
+#### Example 10 - Nested data definition
 ```
-items: /items/list
 id: /items/selectedId
-itemRef: `/items/list/${id}`
+itemData: `/items/list/${id}`
 item:
-  name: itemRef.name
-  isOk: itemRef.type === "ok"
-  date: itemRef.date
+  name: itemData.name
+  date: format.YYYYMMDD(itemData.date)
+  isReady: isNotEmpty(item.name) && isNotEmpty(item.date)
 ---
-.bar(
-  for value in items
-  on:click
-  - add /items/selectedId value.id
-) Select item {{ value.id }}
-
 .foo(
-  if item.isOk
-  vars:date formatYYYYMMDD(item.date)
-) The item name is {{ item.name }} and was created on {{ vars.date }}
+  if item.isReady
+) The item name is {{ item.name }} and was created on {{ item.date }}
 ```
-*NOTE*: You don't need to do extra verifications like `item && item.type` in order to avoid errors. The framework handles these gracefully.
-*NOTE*: `vars` allows you do create locally scoped variables
+*NOTE*: You don't need to do extra verifications like `item && item.name` in order to avoid errors. The framework handles these gracefully.
 
-#### Example 9
+#### Example 11 - Locally defined variables
+```
+id: /items/selectedId
+list: /items/list
+---
+.foo(
+  if list[id]
+  vars:
+    name: list[id].name
+    day: format.DD(list[id].date)
+    other: list[id].other
+    things:
+      one: vars.other[0].name
+      two: vars.other[1].name
+      
+) The item {{ vars.name }} and was created on {{ vars.day }} with {{ vars.things.one }} and {{ vars.things.two }}
+```
+*NOTE*: As before, all access checking is done by the framework and on errors the value will just not be included and will not affect the anything else.
+
+#### Example 12 - Attributes
+```
+emailValue: /user/email
+---
+input(
+  attr:name "email"
+  attr:type "text"
+  attr:value emailValue
+  on:blur add /user/email attr.value
+)
+```
+
+#### Example 13 - Styles
+```
+div(
+  style:backgroundColor "red"
+  style:
+    color: "green"
+    fontSize: "13px"
+) Test
+```
+
+#### Example 14 - Styles
+```
+div(
+  style:backgroundColor "red"
+  style:
+    color: "green"
+    fontSize: "13px"
+) Test
+```
+
+#### Example 15 - One line
 ```
 div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
@@ -111,6 +178,7 @@ div(
 ) My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
 ```
 
+---
 Variable names and same category (attr, classes, etc) are ordered by word length - usually shorter names tend to be more generic ` name ` vs ` personName ` which would also mean that these might be used in the longer names in path expressions.
 
 With complex paths:
@@ -123,10 +191,9 @@ div(
   for (key, value) in items
   if value.category ===  
 )
-
 ```
 
-## Element body and precedence
+## Declarations and precedence
 
 1) **forEach**
 
@@ -190,7 +257,7 @@ Extended as array:
 ```
 vars:
 - "foo"
-- formatYYYYMMDD(item.date)
+- format.YYYYMMDD(item.date)
 - fooBar.realName
 ```
 
