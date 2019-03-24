@@ -111,15 +111,15 @@ item:
 
 #### Example 11 - Locally defined variables
 ```
-id: /items/selectedId
 list: /items/list
+id: /items/selectedId
 ---
 .foo(
   if list[id]
   vars:
     name: list[id].name
-    day: format.DD(list[id].date)
     other: list[id].other
+    day: format.DD(list[id].date)
     things:
       one: vars.other[0].name
       two: vars.other[1].name
@@ -133,8 +133,8 @@ list: /items/list
 emailValue: /user/email
 ---
 input(
-  attr:name "email"
   attr:type "text"
+  attr:name "email"
   attr:value emailValue
   on:blur add /user/email attr.value
 )
@@ -152,7 +152,9 @@ div(
 
 #### Example 14 - One line
 ```
-div.foo.bar.bam#baz[name="person"][data-id=`person-${id}-${attr.name}`] My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
+name: /person/name
+---
+div.foo.bar.bam#baz[name="person"][data-id=`person-${attr.name}`] My name is {{ name }}
 ```
 
 The same thing but in extended format:
@@ -161,27 +163,15 @@ name: /person/name
 ---
 div(
   attr:name "person"
-  attr:data-id `person-${id}-${attr.name}`
+  attr:data-id `person-${attr.name}`
   .foo
   .bar.bam
   #baz
-) My name is {{ name }} born on {{ formatYYYYMMDD(birthDate) }}
+) My name is {{ name }}
 ```
 
 ---
 Variable names and same category (attr, classes, etc) are ordered by word length - usually shorter names tend to be more generic ` name ` vs ` personName ` which would also mean that these might be used in the longer names in path expressions.
-
-With complex paths:
-```
-id: /collections/selectedId
-item: `/collections/items/${id}`
-categoryId: /categories/active
----
-div(
-  for (key, value) in items
-  if value.category ===  
-)
-```
 
 ## Declarations and precedence
 
