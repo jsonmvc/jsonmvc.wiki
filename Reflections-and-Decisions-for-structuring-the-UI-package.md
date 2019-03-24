@@ -152,8 +152,6 @@ forEach:
   otherItem: item2
 ```
 
-
-
 2) **if**
 
 Decides if the element will exist - it won't be included in the DOM until the result is ` true `.
@@ -208,7 +206,6 @@ vars:
     date: formatYYYYMMDD(item.date)
 ```
 
-
 4) **attr**
 - ` attr:name "foo"
 - ` attr:type "text" `
@@ -217,13 +214,32 @@ vars:
 
 Adds structural aspects to the element.
 
-5) **style**
-- ` style background "red" `
-- ` style color attr.color `
+*NOTE*: Lacks array form
 
+Extended as object:
+```
+attr:
+  name: "foo"
+  type: toLowerCase(type)
+```
+
+5) **style**
 Adds interface aspects to the element that give meaning in the form of graphics on the user interface and as a first step in user experience that will consist of actions and animations
 
 Provides the values that can be used further in the processing/prettifying part of the element
+
+- ` style:background "red" `
+- ` style:color attr.color `
+
+*NOTE*: Lacks array form
+
+Extended as object:
+```
+style:
+  backgroundColor: "red"
+  color: "blue"
+```
+Can be used later as ` style.color `, ` style.backgroundColor `
 
 6) ** class ** 
 - ` class foo `
@@ -246,7 +262,7 @@ id
 ```
 This provides a way to provide an unique or definitive way to reference or access this element. A schema can be put in place e.g. ` elementType `, ` actionType `,  ` variant `, so that to provide both context and identification. This may or may not be the ` id ` that ends up in the DOM.
 
-7). Triggers and Patches
+8). Triggers and Patches
 ```
 on:click
 - add /foo "bar"
@@ -260,7 +276,7 @@ on:blur
 - add /baz get(attr.aPathDefinedEarlier)
 ```
 
-8. Animations:
+9) Animations:
 ```
 animate
 - fadeIn ? isShowing 
@@ -275,9 +291,7 @@ animate
 There are many actions that can be configured by animations - similar to the patch syntax where several placeholders can be defined (e.g. op, path, value) here this can be (transitionName, argument(s))
 
 
-
-
-9. testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
+10). testing/validation - how things should be orchestrated maybe the testing phase can be by-passed a bit and a more declarative approach is possible
 
 Access to any location can be be made at every location - not just top down - an attribute might require a css class if it's set or an action require an attribute. The only thing to ensure is that a loop cannot be made between two locations.
 
